@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/samadeusfp/PRETSA",
+  "commit": "93b1a4dbc3ce8387af8e41b8fede9d58d9fdccde",
+  "files": {
+    "pretsa.py": "c9404f61a8321f1d6676e3014c832ec3f281ee65c84463aeecc680ac03c9c834",
+    "pretsa_star.py": "8134a4b342ff97cfb515135a9babcf6bcf3d3f2c18cc1db4ec70e27da37fa719",
+    "levenshtein.py": "b2f8c2f3e26112a5a614ba5fa84484fac6a4d6dcb28dcd1fb184cbce935a7573",
+    "LICENSE": "a66c486265aeef7f1d00b84b2345c6d02ffd72c0503625092976ca3f9ad0846c"
+  },
+  "modifications": "Author pretsa.py and pretsa_star.py unchanged. Independent edit-distance helper replaces third-party Wikibooks-derived helper; parity tested on finite token strings. Adapter separate; no original datasets included.",
+  "adapter_compatibility": "Separate subclass handles upstream min(empty) for a one-variant log; multi-variant calls delegate unchanged. No t-closeness noise algorithm modifications.",
+  "edit_distance_parity": "14641 pairs over 121 token strings, including empty tokens, lengths 0 to 4, alphabet empty/A/BB."
+}

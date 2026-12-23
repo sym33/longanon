@@ -1,0 +1,170 @@
+---
+title: "Your own data: column maps, validation and analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Your own data: column maps, validation and analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(longanon)
+knitr::opts_chunk$set(collapse=TRUE,comment="#>")
+```
+
+`prepare_longitudinal()` accepts your column names and returns a validated
+private input. Use `anonymize()`, `audit_anonymized()` and `analyse_anon()` on
+that input. You do not need to learn the specialist method catalogue first.
+This guide uses artificial frames you can replace with `read.csv()` results.
+The entire example is installed as `examples/own-data.R`.
+
+## Choose the representation
+
+| Recorded data | Import family | Public question and interpretation |
+|---|---|---|
+| Complete curves on the same equally spaced grid | `regular` | Mean, slope or change of released centroid curves |
+| Native numeric/categorical measurements, events and metadata; unequal clocks or repeats | `irregular` | Saved scalar-task bounds and eligible counts on one joint block representation |
+| Timed event labels, including event-free units | `events` | Source fractions satisfying windows, repetitions, ordering or gap conditions |
+
+These representations support different analyses and protection models. A
+smooth curve cannot replace missing native observations, and an interval
+midpoint cannot replace uncertainty about the source. The common interface
+keeps the representation and interpretation visible.
+
+## Complete regular curves
+
+Map **role = your column name**. Existing numeric times must already use the
+declared unit. A declaration of days does not convert seconds or calendar dates.
+
+```{r}
+visits <- data.frame(person=rep(1:12,each=4),day=rep(0:3,12),score=1:48)
+curves <- prepare_longitudinal(visits,"regular",
+  columns=c(id="person",time="day",value="score"),
+  time_unit="days",protection_unit="person")
+regular <- anonymize(curves,k=3)
+change <- longitudinal_task("change","change",variable="value",
+                            baseline=c(0,2),window=c(2,4))
+analyse_anon(regular,change)
+```
+
+All recorded IDs define this complete-curve cohort. If you supply a separate
+roster, it must agree exactly. Use native irregular measurements to retain
+people without complete curves. The centroid readout describes released points;
+it is not a source identification interval or a fitted-effect confidence interval.
+
+## Native irregular measurements
+
+A roster is necessary because people without rows also belong to the cohort.
+Episode bounds declare observation coverage; the first and last measured times
+do not establish that coverage. The dictionary declares measurement meaning,
+and the status column distinguishes an observed value, an explicit missing
+record and an explicitly not-measured record. An absent row implies none of
+these statuses.
+
+```{r}
+people <- data.frame(person=paste0("p",1:12))
+followup <- data.frame(person=people$person,stay=paste0("e",1:12),from=0,to=10)
+recordings <- data.frame(stay=rep(paste0("e",1:11),each=4),channel="score",
+  hour=rep(c(1,1,4,8),11),reading=rep(c(1,2,3,NA_real_),11),
+  recording_status=rep(c("observed","observed","observed","missing"),11))
+channels <- data.frame(variable="score",kind="numeric",unit="points")
+histories <- prepare_longitudinal(recordings,"irregular",
+  columns=c(episode_id="stay",variable="channel",time="hour",value="reading",
+            status="recording_status"),
+  subjects=people,subject_columns=c(id="person"),
+  episodes=followup,
+  episode_columns=c(id="person",episode_id="stay",start="from",end="to"),
+  dictionary=channels,time_unit="hours",protection_unit="person",
+  time_reference="person")
+attr(histories,"preparation")$rows
+clinical_profile(histories)$summary
+```
+
+The two rows at hour one remain separate observations. The last person remains
+in the roster despite having no measurements. Explicit missing rows remain
+missing. For several variables, add dictionary rows and use their names in the
+measurement variable column. Categorical rows use a mapped `label` column and
+`NA_real_` in `value`; they can coexist with numeric rows in one public product.
+Use `category_fraction` with a declared level for categorical analysis and
+`record_count` for recording/event counts. See [Mixed longitudinal data](complete-data.html) for a joint example
+with measurements, events, attributes and metadata.
+Multiple episodes need globally distinct episode IDs. With person-relative
+time, their positions must already be on that person's common clock. No
+episode offset is added automatically.
+
+Declare the intended statistic before creating measurement sets:
+
+```{r}
+task <- longitudinal_task("mean","mean_score",variable="score",window=c(0,10))
+diagnose_longitudinal_tasks(histories,task)
+irregular <- anonymize(histories,tasks=task,k=3,confidence=1,
+                       control=list(feature_window=c(0,10)))
+audit_anonymized(irregular)
+analyse_anon(irregular)
+```
+
+The denominator is the number of eligible units for the saved task, rather than
+automatically all roster members. `lower` and `upper` enclose the equal-unit-
+weighted observed source statistic. They do not describe an unobserved latent
+process. For a different task, construct another candidate publication that
+retains its required information. Means, slopes and changes may favour different
+groupings; compare their observed profiles rather than assuming one method wins.
+
+## Timed events and event-free units
+
+Events need a complete roster with declared sensitive categories. `confidence`
+is their maximum category share, not a confidence level. Setting it to one
+leaves category diversity unrestricted; it does not add a diversity guarantee.
+
+```{r}
+accounts <- data.frame(account=paste0("a",1:12),category=rep(c("A","B"),6))
+log <- data.frame(account=rep(accounts$account[1:10],each=2),
+                  day=rep(c(2,5),10),activity=rep(c("open","close"),10))
+cohort <- prepare_longitudinal(log,"events",
+  columns=c(id="account",time="day",value="activity"),
+  subjects=accounts,subject_columns=c(id="account",sensitive="category"),
+  time_unit="days",protection_unit="person")
+release <- anonymize(cohort,breaks=c(0,10),k=3,confidence=1)
+audit_anonymized(release)
+question <- temporal_query(c("open","close"),c(0,10))
+analyse_anon(release,list(open_then_close=question))
+```
+
+The roster has twelve accounts although only ten have events. Event analyses
+use the producer's documented clock, elapsed from the original first recorded
+event; importing a unit name does not change that clock. Choose public breaks
+and questions on that clock. Save the complete public object with `saveRDS()`
+so recipients retain its metadata.
+
+If event times tie, map `source_order` to complete positive integer documentary
+positions, unique within each unit and chronological. Input row order is not
+evidence of source order. The importer retains exact times and documented
+positions without jitter. Equal timestamps do not establish strict physical
+precedence. For several native event episodes or additional event attributes,
+use `longitudinal_history()` and the explicit policies in `longitudinal_events()`.
+
+## Inspect imports and repair errors
+
+`attr(x,"preparation")` records input/retained row counts, the roster count,
+column maps and unmapped columns. Generated observation IDs only identify input
+rows; they do not alter measurement values. Unmapped columns are excluded from
+the prepared representation and receive no protection. Keep the report private.
+
+| Diagnostic | What to check |
+|---|---|
+| Required roles or source columns missing | The left side is the canonical role; the right side must match an existing column name |
+| Record outside its declared episode | Episode linkage, time units and declared bounds; do not extend bounds just to bypass validation |
+| Observed cells need their typed value | Dictionary kind, numeric `value` or categorical `label`, and the actual recording status |
+| Unobserved cells must have missing value and label | Correct the documented status or retained payload according to the source |
+| Regular roster includes empty units or grids differ | Choose native measurements if that reflects the recorded data |
+| Tied events or nonchronological documentary order | Provide documented positions or use the richer native representation; do not invent timestamps |
+| Task has insufficient observations | Inspect eligibility with `diagnose_longitudinal_tasks()`; revise the question only if scientifically justified |
+
+## Find the next function by purpose
+
+Use `help("longanon-workflows",package="longanon")` for task-based navigation.
+`anonymize_options(type)` shows the small supported method menu.
+`compare_anon()` puts achieved protection and compatible question answers
+together; it does not equate support counts across different attacker models.
+For diagnostics and comparable studies, see
+[Risk and utility comparisons](guide-04-risk-utility-experiments.html).

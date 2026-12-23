@@ -1,0 +1,4 @@
+"method","k","actual_support","window_width","gap_width","order_width"
+"recurrent",5,5,0.0373417721518987,0.143987341772152,0
+"recurrent",10,10,0.107172995780591,0.226793248945148,0
+"fixed30",10,15,0,0.210970464135021,0

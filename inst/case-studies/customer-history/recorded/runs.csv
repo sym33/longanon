@@ -1,0 +1,9 @@
+method,k,L,C,status,reason,seconds,source_units,source_events,released_events,event_retention,minimum_support,maximum_category_share,patterns,unit_query_checks,source_checked,public_checked
+recurrent,5,2,1,verified,,137.014,948.0,8061.0,8061.0,1.0,5.0,1.0,720.0,7584.0,True,True
+adaptive,5,2,1,infeasible_in_declared_family,Preservation conflicts with joint knowledge in the selected partition; preserved-only patterns are unsafe.,3.707,,,,,,,,,,
+mdav,5,2,1,infeasible_in_declared_family,Preservation conflicts with joint knowledge in the selected partition; preserved-only patterns are unsafe.,1.968,,,,,,,,,,
+fixed30,5,2,1,verified,,0.762,948.0,8061.0,8061.0,1.0,15.0,1.0,240.0,7584.0,True,True
+recurrent,10,2,1,verified,,129.863,948.0,8061.0,8061.0,1.0,10.0,1.0,286.0,7584.0,True,True
+adaptive,10,2,1,infeasible_in_declared_family,Preservation conflicts with joint knowledge in the selected partition; preserved-only patterns are unsafe.,5.149,,,,,,,,,,
+mdav,10,2,1,infeasible_in_declared_family,Preservation conflicts with joint knowledge in the selected partition; preserved-only patterns are unsafe.,1.753,,,,,,,,,,
+fixed30,10,2,1,verified,,0.786,948.0,8061.0,8061.0,1.0,15.0,1.0,240.0,7584.0,True,True

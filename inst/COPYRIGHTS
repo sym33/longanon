@@ -1,0 +1,5 @@
+Bundled PRETSA Python implementation
+Files: python/pretsa/pretsa.py, python/pretsa/pretsa_star.py
+Copyright (c) 2019 Stephan A. Fahrenkrog-Petersen and Han van der Aa
+Licence: see python/pretsa/LICENSE for the original notice.
+Provenance: see python/pretsa/PROVENANCE.json.

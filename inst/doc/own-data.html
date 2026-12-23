@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Your own data: column maps, validation and analysis</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Your own data: column maps, validation and
+analysis</h1>
+
+
+
+<p><code>prepare_longitudinal()</code> accepts your column names and
+returns a validated private input. Use <code>anonymize()</code>,
+<code>audit_anonymized()</code> and <code>analyse_anon()</code> on that
+input. You do not need to learn the specialist method catalogue first.
+This guide uses artificial frames you can replace with
+<code>read.csv()</code> results. The entire example is installed as
+<code>examples/own-data.R</code>.</p>
+<div id="choose-the-representation" class="section level2">
+<h2>Choose the representation</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Recorded data</th>
+<th>Import family</th>
+<th>Public question and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Complete curves on the same equally spaced grid</td>
+<td><code>regular</code></td>
+<td>Mean, slope or change of released centroid curves</td>
+</tr>
+<tr class="even">
+<td>Native numeric/categorical measurements, events and metadata;
+unequal clocks or repeats</td>
+<td><code>irregular</code></td>
+<td>Saved scalar-task bounds and eligible counts on one joint block
+representation</td>
+</tr>
+<tr class="odd">
+<td>Timed event labels, including event-free units</td>
+<td><code>events</code></td>
+<td>Source fractions satisfying windows, repetitions, ordering or gap
+conditions</td>
+</tr>
+</tbody>
+</table>
+<p>These representations support different analyses and protection
+models. A smooth curve cannot replace missing native observations, and
+an interval midpoint cannot replace uncertainty about the source. The
+common interface keeps the representation and interpretation
+visible.</p>
+</div>
+<div id="complete-regular-curves" class="section level2">
+<h2>Complete regular curves</h2>
+<p>Map <strong>role = your column name</strong>. Existing numeric times
+must already use the declared unit. A declaration of days does not
+convert seconds or calendar dates.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>visits <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">person=</span><span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>,<span class="at">each=</span><span class="dv">4</span>),<span class="at">day=</span><span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>,<span class="dv">12</span>),<span class="at">score=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">48</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>curves <span class="ot">&lt;-</span> <span class="fu">prepare_longitudinal</span>(visits,<span class="st">&quot;regular&quot;</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="at">columns=</span><span class="fu">c</span>(<span class="at">id=</span><span class="st">&quot;person&quot;</span>,<span class="at">time=</span><span class="st">&quot;day&quot;</span>,<span class="at">value=</span><span class="st">&quot;score&quot;</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="at">time_unit=</span><span class="st">&quot;days&quot;</span>,<span class="at">protection_unit=</span><span class="st">&quot;person&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>regular <span class="ot">&lt;-</span> <span class="fu">anonymize</span>(curves,<span class="at">k=</span><span class="dv">3</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>change <span class="ot">&lt;-</span> <span class="fu">longitudinal_task</span>(<span class="st">&quot;change&quot;</span>,<span class="st">&quot;change&quot;</span>,<span class="at">variable=</span><span class="st">&quot;value&quot;</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                            <span class="at">baseline=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">2</span>),<span class="at">window=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">4</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">analyse_anon</span>(regular,change)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; longanon public analysis: regular_centroids </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; Method: native_mdav_euclidean | Grouping: complete curve values </span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; Model: complete_curve_multiplicity </span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; Units: 12 | Achieved support: 3 | Requested: 3 </span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; Clock: recorded common grid; days </span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;   query estimate eligible_units</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;  change        2             12</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; Answer meaning: released_point_statistic </span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; eligible_units is the denominator for each answer. Support counts compatible outputs under the stated model; it is not an attack probability.</span></span></code></pre></div>
+<p>All recorded IDs define this complete-curve cohort. If you supply a
+separate roster, it must agree exactly. Use native irregular
+measurements to retain people without complete curves. The centroid
+readout describes released points; it is not a source identification
+interval or a fitted-effect confidence interval.</p>
+</div>
+<div id="native-irregular-measurements" class="section level2">
+<h2>Native irregular measurements</h2>
+<p>A roster is necessary because people without rows also belong to the
+cohort. Episode bounds declare observation coverage; the first and last
+measured times do not establish that coverage. The dictionary declares
+measurement meaning, and the status column distinguishes an observed
+value, an explicit missing record and an explicitly not-measured record.
+An absent row implies none of these statuses.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>people <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">person=</span><span class="fu">paste0</span>(<span class="st">&quot;p&quot;</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>followup <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">person=</span>people<span class="sc">$</span>person,<span class="at">stay=</span><span class="fu">paste0</span>(<span class="st">&quot;e&quot;</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>),<span class="at">from=</span><span class="dv">0</span>,<span class="at">to=</span><span class="dv">10</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>recordings <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">stay=</span><span class="fu">rep</span>(<span class="fu">paste0</span>(<span class="st">&quot;e&quot;</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">11</span>),<span class="at">each=</span><span class="dv">4</span>),<span class="at">channel=</span><span class="st">&quot;score&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">hour=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">4</span>,<span class="dv">8</span>),<span class="dv">11</span>),<span class="at">reading=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="cn">NA_real_</span>),<span class="dv">11</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">recording_status=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;observed&quot;</span>,<span class="st">&quot;observed&quot;</span>,<span class="st">&quot;observed&quot;</span>,<span class="st">&quot;missing&quot;</span>),<span class="dv">11</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>channels <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">variable=</span><span class="st">&quot;score&quot;</span>,<span class="at">kind=</span><span class="st">&quot;numeric&quot;</span>,<span class="at">unit=</span><span class="st">&quot;points&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>histories <span class="ot">&lt;-</span> <span class="fu">prepare_longitudinal</span>(recordings,<span class="st">&quot;irregular&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">columns=</span><span class="fu">c</span>(<span class="at">episode_id=</span><span class="st">&quot;stay&quot;</span>,<span class="at">variable=</span><span class="st">&quot;channel&quot;</span>,<span class="at">time=</span><span class="st">&quot;hour&quot;</span>,<span class="at">value=</span><span class="st">&quot;reading&quot;</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>            <span class="at">status=</span><span class="st">&quot;recording_status&quot;</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">subjects=</span>people,<span class="at">subject_columns=</span><span class="fu">c</span>(<span class="at">id=</span><span class="st">&quot;person&quot;</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">episodes=</span>followup,</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="at">episode_columns=</span><span class="fu">c</span>(<span class="at">id=</span><span class="st">&quot;person&quot;</span>,<span class="at">episode_id=</span><span class="st">&quot;stay&quot;</span>,<span class="at">start=</span><span class="st">&quot;from&quot;</span>,<span class="at">end=</span><span class="st">&quot;to&quot;</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="at">dictionary=</span>channels,<span class="at">time_unit=</span><span class="st">&quot;hours&quot;</span>,<span class="at">protection_unit=</span><span class="st">&quot;person&quot;</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  <span class="at">time_reference=</span><span class="st">&quot;person&quot;</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">attr</span>(histories,<span class="st">&quot;preparation&quot;</span>)<span class="sc">$</span>rows</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;    input_records     roster_units retained_records </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;               44               12               44</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="fu">clinical_profile</span>(histories)<span class="sc">$</span>summary</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;                     units                  episodes          measurement_rows </span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;                        12                        12                        44 </span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt;           observed_values   empty_measurement_units    median_observed_values </span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt;                        33                         1                         3 </span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; median_observed_variables                    events          event_attributes </span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt;                         1                         0                         0 </span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt;               event_units extra_simultaneous_events </span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt;                         0                         0</span></span></code></pre></div>
+<p>The two rows at hour one remain separate observations. The last
+person remains in the roster despite having no measurements. Explicit
+missing rows remain missing. For several variables, add dictionary rows
+and use their names in the measurement variable column. Categorical rows
+use a mapped <code>label</code> column and <code>NA_real_</code> in
+<code>value</code>; they can coexist with numeric rows in one public
+product. Use <code>category_fraction</code> with a declared level for
+categorical analysis and <code>record_count</code> for recording/event
+counts. See <a href="complete-data.html">Mixed longitudinal data</a> for
+a joint example with measurements, events, attributes and metadata.
+Multiple episodes need globally distinct episode IDs. With
+person-relative time, their positions must already be on that person’s
+common clock. No episode offset is added automatically.</p>
+<p>Declare the intended statistic before creating measurement sets:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>task <span class="ot">&lt;-</span> <span class="fu">longitudinal_task</span>(<span class="st">&quot;mean&quot;</span>,<span class="st">&quot;mean_score&quot;</span>,<span class="at">variable=</span><span class="st">&quot;score&quot;</span>,<span class="at">window=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">diagnose_longitudinal_tasks</span>(histories,task)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;           task  id kind eligible observed_rows recorded_rows distinct_times</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; p1  mean_score  p1 mean     TRUE             3             3              2</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; p2  mean_score  p2 mean     TRUE             3             3              2</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; p3  mean_score  p3 mean     TRUE             3             3              2</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; p4  mean_score  p4 mean     TRUE             3             3              2</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; p5  mean_score  p5 mean     TRUE             3             3              2</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; p6  mean_score  p6 mean     TRUE             3             3              2</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; p7  mean_score  p7 mean     TRUE             3             3              2</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; p8  mean_score  p8 mean     TRUE             3             3              2</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; p9  mean_score  p9 mean     TRUE             3             3              2</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; p10 mean_score p10 mean     TRUE             3             3              2</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; p11 mean_score p11 mean     TRUE             3             3              2</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; p12 mean_score p12 mean    FALSE             0             0              0</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;     span baseline_rows baseline_distinct_times baseline_span observed_statistic</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; p1     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; p2     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; p3     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; p4     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; p5     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; p6     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; p7     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; p8     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; p9     3            NA                      NA            NA                  2</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; p10    3            NA                      NA            NA                  2</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; p11    3            NA                      NA            NA                  2</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; p12   NA            NA                      NA            NA                 NA</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;                        diagnostic min_span min_distinct_times time_unit</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; p1             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; p2             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; p3             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; p4             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; p5             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; p6             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt; p7             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; p8             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; p9             few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt; p10            few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt; p11            few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt; p12 ineligible;few_distinct_times        0                  3     hours</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt;                                                                                                    scope</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; p1  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt; p2  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt; p3  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt; p4  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="co">#&gt; p5  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a><span class="co">#&gt; p6  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a><span class="co">#&gt; p7  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a><span class="co">#&gt; p8  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a><span class="co">#&gt; p9  PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a><span class="co">#&gt; p10 PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a><span class="co">#&gt; p11 PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a><span class="co">#&gt; p12 PRIVATE observed-unit support diagnostic; does not change eligibility or establish sampling validity</span></span>
+<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a>irregular <span class="ot">&lt;-</span> <span class="fu">anonymize</span>(histories,<span class="at">tasks=</span>task,<span class="at">k=</span><span class="dv">3</span>,<span class="at">confidence=</span><span class="dv">1</span>,</span>
+<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a>                       <span class="at">control=</span><span class="fu">list</span>(<span class="at">feature_window=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>)))</span>
+<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a><span class="fu">audit_anonymized</span>(irregular)</span>
+<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a><span class="co">#&gt; $complete</span></span>
+<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a><span class="co">#&gt; $passed</span></span>
+<span id="cb3-62"><a href="#cb3-62" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb3-63"><a href="#cb3-63" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a><span class="co">#&gt; $minimum_support</span></span>
+<span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a><span class="co">#&gt; $maximum_posterior</span></span>
+<span id="cb3-68"><a href="#cb3-68" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb3-69"><a href="#cb3-69" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-70"><a href="#cb3-70" tabindex="-1"></a><span class="co">#&gt; $units</span></span>
+<span id="cb3-71"><a href="#cb3-71" tabindex="-1"></a><span class="co">#&gt; [1] 12</span></span>
+<span id="cb3-72"><a href="#cb3-72" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-73"><a href="#cb3-73" tabindex="-1"></a><span class="co">#&gt; $blocks</span></span>
+<span id="cb3-74"><a href="#cb3-74" tabindex="-1"></a><span class="co">#&gt; [1] 4</span></span>
+<span id="cb3-75"><a href="#cb3-75" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-76"><a href="#cb3-76" tabindex="-1"></a><span class="co">#&gt; $possible_cells</span></span>
+<span id="cb3-77"><a href="#cb3-77" tabindex="-1"></a><span class="co">#&gt; [1] 16</span></span>
+<span id="cb3-78"><a href="#cb3-78" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-79"><a href="#cb3-79" tabindex="-1"></a><span class="co">#&gt; $scope</span></span>
+<span id="cb3-80"><a href="#cb3-80" tabindex="-1"></a><span class="co">#&gt; [1] &quot;One shared whole-unit block across all possible-set components and task information; positive compatibility, not DP or membership&quot;</span></span>
+<span id="cb3-81"><a href="#cb3-81" tabindex="-1"></a><span class="fu">analyse_anon</span>(irregular)</span>
+<span id="cb3-82"><a href="#cb3-82" tabindex="-1"></a><span class="co">#&gt; longanon public analysis: joint_possible_history_sets </span></span>
+<span id="cb3-83"><a href="#cb3-83" tabindex="-1"></a><span class="co">#&gt; Method: whole_unit_complete_sets_farthest_temporal_standardized_counts | Grouping: standardized_counts temporal mixed features. category ceiling disabled </span></span>
+<span id="cb3-84"><a href="#cb3-84" tabindex="-1"></a><span class="co">#&gt; Model: whole_block_joint_positive_set_compatibility </span></span>
+<span id="cb3-85"><a href="#cb3-85" tabindex="-1"></a><span class="co">#&gt; Units: 12 | Achieved support: 3 | Requested: 3 </span></span>
+<span id="cb3-86"><a href="#cb3-86" tabindex="-1"></a><span class="co">#&gt; Largest category share: 1 | Ceiling: 1 </span></span>
+<span id="cb3-87"><a href="#cb3-87" tabindex="-1"></a><span class="co">#&gt; Clock: person hours </span></span>
+<span id="cb3-88"><a href="#cb3-88" tabindex="-1"></a><span class="co">#&gt;       query lower upper width eligible_units</span></span>
+<span id="cb3-89"><a href="#cb3-89" tabindex="-1"></a><span class="co">#&gt;  mean_score     2     2     0             11</span></span>
+<span id="cb3-90"><a href="#cb3-90" tabindex="-1"></a><span class="co">#&gt; Answer meaning: finite_cohort_identification </span></span>
+<span id="cb3-91"><a href="#cb3-91" tabindex="-1"></a><span class="co">#&gt; Read bounds: lower &lt;= source statistic &lt;= upper; width = upper - lower. Width 0 means an exact answer for this question.</span></span>
+<span id="cb3-92"><a href="#cb3-92" tabindex="-1"></a><span class="co">#&gt; eligible_units is the denominator for each answer. Support counts compatible outputs under the stated model; it is not an attack probability.</span></span></code></pre></div>
+<p>The denominator is the number of eligible units for the saved task,
+rather than automatically all roster members. <code>lower</code> and
+<code>upper</code> enclose the equal-unit- weighted observed source
+statistic. They do not describe an unobserved latent process. For a
+different task, construct another candidate publication that retains its
+required information. Means, slopes and changes may favour different
+groupings; compare their observed profiles rather than assuming one
+method wins.</p>
+</div>
+<div id="timed-events-and-event-free-units" class="section level2">
+<h2>Timed events and event-free units</h2>
+<p>Events need a complete roster with declared sensitive categories.
+<code>confidence</code> is their maximum category share, not a
+confidence level. Setting it to one leaves category diversity
+unrestricted; it does not add a diversity guarantee.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>accounts <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">account=</span><span class="fu">paste0</span>(<span class="st">&quot;a&quot;</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>),<span class="at">category=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>),<span class="dv">6</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>log <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">account=</span><span class="fu">rep</span>(accounts<span class="sc">$</span>account[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],<span class="at">each=</span><span class="dv">2</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                  <span class="at">day=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">5</span>),<span class="dv">10</span>),<span class="at">activity=</span><span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;open&quot;</span>,<span class="st">&quot;close&quot;</span>),<span class="dv">10</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">prepare_longitudinal</span>(log,<span class="st">&quot;events&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">columns=</span><span class="fu">c</span>(<span class="at">id=</span><span class="st">&quot;account&quot;</span>,<span class="at">time=</span><span class="st">&quot;day&quot;</span>,<span class="at">value=</span><span class="st">&quot;activity&quot;</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">subjects=</span>accounts,<span class="at">subject_columns=</span><span class="fu">c</span>(<span class="at">id=</span><span class="st">&quot;account&quot;</span>,<span class="at">sensitive=</span><span class="st">&quot;category&quot;</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">time_unit=</span><span class="st">&quot;days&quot;</span>,<span class="at">protection_unit=</span><span class="st">&quot;person&quot;</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>release <span class="ot">&lt;-</span> <span class="fu">anonymize</span>(cohort,<span class="at">breaks=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>),<span class="at">k=</span><span class="dv">3</span>,<span class="at">confidence=</span><span class="dv">1</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">audit_anonymized</span>(release)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; $complete</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; $passed</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; $vacuous</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; $checked_patterns</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; $violating_patterns</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; $minimum_support</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; $maximum_posterior</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt; [1] 0.5</span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt; $cells</span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;   event time_lower time_upper</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt; 1  open          0         10</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt; 2 close          0         10</span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt; $census</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt;   first second support maximum_posterior</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt; 1     1      0      10               0.5</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt; 2     1      2      10               0.5</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; 3     2      0      10               0.5</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt; $scope</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt; [1] &quot;PRIVATE bounded positive exact-point/label knowledge; disjoint intervals; no membership, absence or external-knowledge guarantee&quot;</span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a>question <span class="ot">&lt;-</span> <span class="fu">temporal_query</span>(<span class="fu">c</span>(<span class="st">&quot;open&quot;</span>,<span class="st">&quot;close&quot;</span>),<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>))</span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="fu">analyse_anon</span>(release,<span class="fu">list</span>(<span class="at">open_then_close=</span>question))</span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a><span class="co">#&gt; longanon public analysis: timed_event_intervals </span></span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a><span class="co">#&gt; Method: recurrent_joint_grid | Grouping: joint_grid </span></span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a><span class="co">#&gt; Model: positive_activity_exact_point </span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a><span class="co">#&gt; Units: 12 | Achieved support: 10 | Requested: 3 </span></span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a><span class="co">#&gt; Positive-knowledge length: 2 </span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a><span class="co">#&gt; Largest category share: 0.5 | Ceiling: 1 </span></span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt; Clock: elapsed since ORIGINAL first recorded event; days </span></span>
+<span id="cb4-53"><a href="#cb4-53" tabindex="-1"></a><span class="co">#&gt;            query     lower     upper width eligible_units</span></span>
+<span id="cb4-54"><a href="#cb4-54" tabindex="-1"></a><span class="co">#&gt;  open_then_close 0.8333333 0.8333333     0             12</span></span>
+<span id="cb4-55"><a href="#cb4-55" tabindex="-1"></a><span class="co">#&gt; Answer meaning: recorded_cohort_identification </span></span>
+<span id="cb4-56"><a href="#cb4-56" tabindex="-1"></a><span class="co">#&gt; Read bounds: lower &lt;= source statistic &lt;= upper; width = upper - lower. Width 0 means an exact answer for this question.</span></span>
+<span id="cb4-57"><a href="#cb4-57" tabindex="-1"></a><span class="co">#&gt; eligible_units is the denominator for each answer. Support counts compatible outputs under the stated model; it is not an attack probability.</span></span></code></pre></div>
+<p>The roster has twelve accounts although only ten have events. Event
+analyses use the producer’s documented clock, elapsed from the original
+first recorded event; importing a unit name does not change that clock.
+Choose public breaks and questions on that clock. Save the complete
+public object with <code>saveRDS()</code> so recipients retain its
+metadata.</p>
+<p>If event times tie, map <code>source_order</code> to complete
+positive integer documentary positions, unique within each unit and
+chronological. Input row order is not evidence of source order. The
+importer retains exact times and documented positions without jitter.
+Equal timestamps do not establish strict physical precedence. For
+several native event episodes or additional event attributes, use
+<code>longitudinal_history()</code> and the explicit policies in
+<code>longitudinal_events()</code>.</p>
+</div>
+<div id="inspect-imports-and-repair-errors" class="section level2">
+<h2>Inspect imports and repair errors</h2>
+<p><code>attr(x,&quot;preparation&quot;)</code> records input/retained row counts,
+the roster count, column maps and unmapped columns. Generated
+observation IDs only identify input rows; they do not alter measurement
+values. Unmapped columns are excluded from the prepared representation
+and receive no protection. Keep the report private.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Diagnostic</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Required roles or source columns missing</td>
+<td>The left side is the canonical role; the right side must match an
+existing column name</td>
+</tr>
+<tr class="even">
+<td>Record outside its declared episode</td>
+<td>Episode linkage, time units and declared bounds; do not extend
+bounds just to bypass validation</td>
+</tr>
+<tr class="odd">
+<td>Observed cells need their typed value</td>
+<td>Dictionary kind, numeric <code>value</code> or categorical
+<code>label</code>, and the actual recording status</td>
+</tr>
+<tr class="even">
+<td>Unobserved cells must have missing value and label</td>
+<td>Correct the documented status or retained payload according to the
+source</td>
+</tr>
+<tr class="odd">
+<td>Regular roster includes empty units or grids differ</td>
+<td>Choose native measurements if that reflects the recorded data</td>
+</tr>
+<tr class="even">
+<td>Tied events or nonchronological documentary order</td>
+<td>Provide documented positions or use the richer native
+representation; do not invent timestamps</td>
+</tr>
+<tr class="odd">
+<td>Task has insufficient observations</td>
+<td>Inspect eligibility with <code>diagnose_longitudinal_tasks()</code>;
+revise the question only if scientifically justified</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="find-the-next-function-by-purpose" class="section level2">
+<h2>Find the next function by purpose</h2>
+<p>Use <code>help(&quot;longanon-workflows&quot;,package=&quot;longanon&quot;)</code> for
+task-based navigation. <code>anonymize_options(type)</code> shows the
+small supported method menu. <code>compare_anon()</code> puts achieved
+protection and compatible question answers together; it does not equate
+support counts across different attacker models. For diagnostics and
+comparable studies, see <a href="guide-04-risk-utility-experiments.html">Risk and utility
+comparisons</a>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

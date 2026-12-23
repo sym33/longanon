@@ -1,0 +1,5 @@
+args<-commandArgs(TRUE);stopifnot(length(args)==3L,!file.exists(args[3]))
+library(longanon)
+x<-readRDS(args[1]);queries<-readRDS(args[2])
+out<-evaluate_interval_product(x,queries,return_units=TRUE)
+saveRDS(out,args[3])

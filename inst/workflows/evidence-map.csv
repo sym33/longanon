@@ -1,0 +1,5 @@
+domain,public_product,evidence,role,readout,protection_model
+regular,Centroid curves,Six independent 96-unit artificial cohorts; two distances and k=4/8,Common-workflow demonstration,Mean and dispersion of changes; positive fraction; slope,Complete emitted curve multiplicity
+irregular,Possible measurement sets,Six independent 96-unit artificial cohorts; two feature sets and k=4/8,Common-workflow demonstration,Observed mean; slope and change identification bounds with eligible counts,Whole-block positive set compatibility and category composition
+events,Ordered event intervals,948-account retailer and 1050-case Sepsis log,Substantive recorded-history applications,Repetition; windows; gaps; order and target timing,Positive activity and exact-point knowledge with L at most two
+paired_intervals,Endpoint boxes and joint overlap envelopes,Eight fresh paired cohorts and sixteen retrospective cohorts,Controlled temporal-representation comparison,Overlap and recurrence gains alongside clock and lag widths,Complete emitted interval signature and category composition

@@ -1,0 +1,84 @@
+---
+title: "Regular trajectories: changes and variation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Regular trajectories: changes and variation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(longanon)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Suppose everyone was measured at the same four visits. How much did scores
+change, and how much did those changes vary between people? With a common grid,
+`anonymize()` groups complete curves and gives each group member the same
+centroid curve. We can calculate both summaries from the released curves and
+check privately how much variation the grouping removes.
+
+## Prepare curves and declare the questions
+
+The artificial scores below have different starting levels and different
+slopes. Windows include their left endpoint and exclude their right endpoint.
+
+```{r}
+level <- c(10, 10, 20, 20, 30, 30, 40, 40)
+slope <- c(0, 3, 0, 3, 1, 4, 1, 4)
+visits <- data.frame(
+  person = rep(seq_along(level), each = 4),
+  day = rep(0:3, length(level)),
+  score = rep(level, each = 4) + rep(slope, each = 4) * rep(0:3, length(level))
+)
+curves <- prepare_longitudinal(
+  visits, "regular", columns = c(id = "person", time = "day", value = "score"),
+  time_unit = "days", protection_unit = "person"
+)
+questions <- list(
+  longitudinal_task("change", "mean_change", variable = "value",
+                    baseline = c(0, 2), window = c(2, 4)),
+  longitudinal_task("change", "sd_change", variable = "value",
+                    baseline = c(0, 2), window = c(2, 4),
+                    options = list(summary = "sd"))
+)
+```
+
+## Compare grouping on levels and slopes
+
+Euclidean grouping uses the recorded values. Short-time-series (STS) grouping
+uses adjacent slopes, so two parallel curves have the same shape even when
+one starts at a higher level.
+
+```{r}
+values <- anonymize(curves, k = 2, method = "euclidean")
+slopes <- anonymize(curves, k = 2, method = "sts")
+audit_anonymized(slopes)
+profile <- compare_anon(list(values = values, slopes = slopes), questions)
+profile[c("release", "achieved_support", "query", "estimate", "eligible_units")]
+```
+
+The audit counts how many people share each complete released curve. Its
+minimum is the observed support against matching on that curve. Check this
+quantity even if both releases used the same requested `k`.
+
+## Check what the centroid preserves
+
+```{r}
+source_changes <- 2 * slope
+c(mean_change = mean(source_changes), sd_change = sd(source_changes))
+```
+
+Each group centroid is repeated as many times as there are group members.
+This preserves the cohort mean at every visit and therefore preserves the
+mean difference between the two windows. Variation of individual changes can
+shrink. In this example the STS groups retain the slope variation because the
+curves with matching slopes can be grouped together. Clustering on slopes in
+other cohorts can sacrifice information about levels. Compare the quantities
+your analysis needs.
+
+A recipient can call `analyse_anon(slopes, questions)` on the saved release.
+The estimates describe the released points. Standard errors that treat copies
+of the same centroid as independent original curves are inappropriate. For
+unequal clocks, incomplete curves or repeated readings at a time, see
+[Irregular measurements](guide-02-irregular-histories.html).

@@ -1,0 +1,4 @@
+"dataset","type","units","seed","model_version","licence","source"
+"analysis_regular","regular",3200,202611221,"longanon-analysis-1.0","GPL-3","Own bounded laws; no source records or copied schedules; no evaluator truth stored"
+"analysis_irregular","irregular",3200,202611222,"longanon-analysis-1.0","GPL-3","Own bounded laws; no source records or copied schedules; no evaluator truth stored"
+"analysis_events","events",800,202611223,"longanon-analysis-1.0","GPL-3","Own bounded laws; no source records or copied schedules; no evaluator truth stored"

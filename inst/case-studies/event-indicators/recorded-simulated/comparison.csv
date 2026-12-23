@@ -1,0 +1,5 @@
+"profile","partition","status","reason","requested_k","requested_ceiling","output_events","event_retention","target_units","minimum_support","maximum_sensitive_proportion","checked_patterns","mean_lower","mean_upper","largest_conditional_fraction_width","largest_path_error","clean_public_process","source_check","elapsed_seconds"
+"fine_fixed","fixed","infeasible_in_declared_family","Preservation conflicts with joint knowledge in the selected partition; preserved-only patterns are unsafe.",4,0.8,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,FALSE,FALSE,0.022
+"coarse_fixed","fixed","verified","",4,0.8,842,1,77,4,0.641791044776119,24,0,1,1,0,TRUE,TRUE,0.47
+"adaptive","adaptive","verified","",4,0.8,391,0.46437054631829,77,4,0.8,63,0.536147186147186,0.590692640692641,0.064935064935065,0.41875,TRUE,TRUE,0.547
+"mdav","mdav","verified","",4,0.8,552,0.655581947743468,77,4,0.8,67,0.488095238095238,0.624891774891775,0.207792207792208,0.33125,TRUE,TRUE,1.537

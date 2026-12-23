@@ -1,0 +1,14 @@
+dimension,api,domain,outputs,interpretation
+dependence,temporal_dependence,numeric regular/irregular,semivariogram; centred pair correlation; pair/person counts,public elapsed-time bins; no interpolation
+nonlinear_change,trajectory_features,numeric regular/irregular,quadratic coefficient; residual variation; slope-change magnitude/time,descriptive features; not a formal change-point test
+observation_process,observation_process,numeric regular/irregular,count/value; gap/value; early-end/value associations,public horizon/grace; no MAR or causal interpretation
+state_dynamics,event_dynamics,exact state histories,transition probabilities/rates; residence; first passage,complete roster; explicit initial state and state-holding semantics
+generalized_residence,generalized_residence_bounds,hierarchy-coded generalized histories,minimum/maximum retained-log target-state duration,public time-leaf bounds; cannot recover suppressed changes
+scientific_model,analyse_longitudinal_model,numeric with public treatment,treatment-time estimate/CI; REML variance components,working-model diagnostic; outer-cohort coverage needed
+event_time_model,analyse_first_passage,exact person endpoints,log hazard ratio and nominal CI,no midpoint replacement of generalized/suppressed endpoints
+linkage,audit_temporal_linkage,point histories plus private provenance,origin-set hit; conditional uniform-person hit,group source sets are not individual identification
+composition,audit_release_composition,multiple point releases plus provenance,intersection candidate counts; true retained indicator,map to original-person sets before intersection
+inference,audit_temporal_inference,numeric/event point histories,auxiliary baseline and incremental hidden-section/attribute loss,known/target disjoint; positional targets are not fixed time horizons
+membership_learning,fit_temporal_attack; score_temporal_attack; calibrate_temporal_attack,numeric attack feature matrices,frozen forest scores; AUC; calibrated TPR/FPR,"independent development, auxiliary calibration and validation"
+attack_features,temporal_attack_features,numeric/event point histories,temporal nearest/density features under declared knowledge,no labels or IDs among predictors
+forecast_transport,forecast_transport,numeric releases and independent originals,multihorizon baseline/released RMSE; eligibility and delay,observed targets only; covariate-free convenience model

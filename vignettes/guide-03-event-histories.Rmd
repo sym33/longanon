@@ -1,0 +1,66 @@
+---
+title: "Event histories: repetitions, gaps and denominators"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Event histories: repetitions, gaps and denominators}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(longanon)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+How many accounts made three purchases less than or equal to fourteen days
+apart? The artificial customer cohort includes forty accounts. This example
+follows the question from its clock
+and denominator through the protection audit to a saved public answer.
+
+## Set the question and construct a release
+
+```{r}
+data(customer_histories)
+question <- temporal_query(rep("purchase", 3), c(0, 300), max_gap = 14)
+release <- anonymize(customer_histories, breaks = seq(0, 300, by = 30),
+                     k = 5, confidence = 1)
+audit_anonymized(release)
+```
+
+The clock is elapsed days from each account's first originally recorded
+event. A matching sequence has three purchases in the half-open window
+`[0, 300)`, with each successive gap at most fourteen days. A sequence of
+different labels asks about their order on the same clock. For your own
+event records, supply the full account roster and documentary positions for
+ties when available. See [Your own data](own-data.html).
+
+The audit checks support under the declared positive-event knowledge model.
+Its output includes the scope and the number of candidate accounts supported
+by the protected patterns. `confidence = 1` allows any sensitive-category
+share among candidates. A separate disclosure assessment is needed for
+membership, known absence or linking several releases.
+
+## Read the result with its original denominator
+
+```{r}
+path <- tempfile(fileext = ".rds")
+saveRDS(release, path)
+answer <- analyse_anon(readRDS(path), list(short_gap = question))
+answer$answers[c("query", "lower", "upper", "width", "eligible_units")]
+unlink(path)
+```
+
+The denominator counts all forty original accounts, including those without a
+matching pattern. In your own data it also includes any accounts that have no
+recorded events, provided they are in the roster. When a public history
+leaves a match possible, the upper limit counts it as possible. The lower
+limit counts what is guaranteed by the joint release constraints. If both
+limits coincide, the fraction is determined by this release and query.
+This does not establish the exact time of any purchase.
+
+The answer concerns the recorded histories. If follow-up stopped early,
+absence of a recorded later event leaves its future occurrence unknown.
+See [Risk and utility comparisons](guide-04-risk-utility-experiments.html)
+for an alternative time partition and its effect on the answer. For recorded
+start and end times, `?interval_cohort` and `?evaluate_interval_product` describe
+the paired-interval route and overlap questions.

@@ -1,0 +1,37 @@
+library(longanon)
+data(customer_histories)
+q<-list(repeat90=temporal_query(rep('purchase',2),c(0,90)),
+ late=temporal_query('purchase',c(180,270)),
+ burst=temporal_query(rep('purchase',3),c(0,300),max_gap=14),
+ recovery=temporal_query(c('cancellation','purchase'),c(0,300)))
+b<-anonymize_recurrent_events(customer_histories,0:300,k=5,confidence=1,return_audit=TRUE)
+a<-assess_temporal_release(b$release,q,return_units=TRUE)
+expected<-c(.75,.75,.25,.5)
+stopifnot(identical(a$answers$lower,expected),identical(a$answers$upper,expected),
+ all(a$answers$width==0),all(is.na(a$answers$within_reference)),
+ a$by_role$exact_answers==4,nrow(a$analysis$units)==160,
+ a$achieved$minimum_support==10,
+ !'adequate_for_declared_primary_precision'%in%names(a))
+index<-temporal_index(b$release,c('purchase','cancellation'))
+aa<-assess_temporal_release(index,q)
+stopifnot(identical(a$answers[c('query','lower','upper')],aa$answers[c('query','lower','upper')]))
+# References can annotate one question while retaining every query result.
+reference<-data.frame(query='burst',reference_width=.05,role='gaps',decision_threshold=.2)
+annotated<-assess_temporal_release(b$release,q,reference)
+stopifnot(nrow(annotated$answers)==4,annotated$answers$within_reference[3],
+ sum(!is.na(annotated$answers$within_reference))==1)
+legacy<-data.frame(query=names(q),max_width=.05,role=c('primary','primary','reuse','reuse'),decision_threshold=.2)
+old_call<-assess_temporal_release(b$release,q,requirements=legacy)
+stopifnot(all(old_call$answers$precision_met),all(old_call$answers$decision=='at_or_above'))
+fails<-function(expr)inherits(tryCatch({force(expr);NULL},error=identity),'error')
+stopifnot(fails(assess_temporal_release(b,q)),
+ fails(assess_temporal_release(b$release,q,transform(reference,reference_width=-.1))),
+ fails(assess_temporal_release(b$release,q,transform(reference,query='absent'))))
+bad<-b$release;bad$privacy$k<-41
+stopifnot(fails(assess_temporal_release(bad,q)))
+coarse<-anonymize_recurrent_events(customer_histories,c(0,300),k=5,confidence=1)
+c<-assess_temporal_release(coarse,q)
+stopifnot(all(c$answers$lower<=expected),all(c$answers$upper>=expected),
+ any(c$answers$width>a$answers$width),c$by_role$mean_width>a$by_role$mean_width,
+ c$achieved$minimum_support>a$achieved$minimum_support,
+ all(is.na(c$answers$within_reference)),!withVisible(print(c))$visible)

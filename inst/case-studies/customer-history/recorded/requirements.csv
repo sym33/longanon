@@ -1,0 +1,9 @@
+"query","role","max_width","decision_threshold"
+"repeat90","primary",0.05,0.2
+"late_activity","primary",0.05,0.2
+"burst14","primary",0.05,0.2
+"recovery_order","primary",0.05,0.2
+"repeat30","reuse",0.05,0.2
+"quarter2_activity","reuse",0.05,0.2
+"cancellation30","reuse",0.05,0.2
+"triple90","reuse",0.05,0.2

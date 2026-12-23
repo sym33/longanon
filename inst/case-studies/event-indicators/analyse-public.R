@@ -1,0 +1,16 @@
+# Standalone public analyst: no source file, source map or audit argument.
+args<-commandArgs(trailingOnly=TRUE)
+if(length(args)!=2L) stop('Usage: Rscript analyse-public.R PUBLIC_RELEASE.rds NEW_OUTPUT_DIRECTORY')
+library(longanon)
+if(dir.exists(args[2L])||file.exists(args[2L])) stop('Refuse to overwrite an existing analysis directory.')
+dir.create(args[2L],recursive=TRUE)
+x<-readRDS(args[1L])
+target<-x$parameters$preserve
+if(length(target)!=1L) stop('This standalone case expects exactly one declared preserved target.')
+thresholds<-if(identical(x$parameters$time_unit,'hours')) c(1,3,6,24) else c(.25,.5,.75,1)
+z<-temporal_indicators(x,target,thresholds=thresholds,probabilities=c(.25,.5,.75,.9))
+saveRDS(z,file.path(args[2L],'indicators.rds'))
+for(name in c('counts','mean','quantiles','fractions'))
+ write.csv(z[[name]],file.path(args[2L],paste0(name,'.csv')),row.names=FALSE)
+writeLines(capture.output(sessionInfo()),file.path(args[2L],'session-info.txt'))
+cat('Computed finite-cohort temporal indicators from the public release only.\n')

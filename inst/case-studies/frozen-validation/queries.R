@@ -1,0 +1,17 @@
+fv_queries<-function()list(
+ AB_total3=list(type='overlap',labels=c('A','B'),window=c(0,30),threshold=3),
+ AB_total4.5=list(type='overlap',labels=c('A','B'),window=c(0,30),threshold=4.5),
+ ABC_total2=list(type='overlap',labels=c('A','B','C'),window=c(0,30),threshold=2),
+ ABC_total3.5=list(type='overlap',labels=c('A','B','C'),window=c(0,30),threshold=3.5),
+ ABC_both1.25=list(type='recurrence',labels=c('A','B','C'),window=c(0,30),threshold=1.25,slots=1:2),
+ ABC_both2=list(type='recurrence',labels=c('A','B','C'),window=c(0,30),threshold=2,slots=1:2),
+ AB_first1.75=list(type='overlap',labels=c('A','B'),window=c(0,10),threshold=1.75),
+ AC_second1.75=list(type='overlap',labels=c('A','C'),window=c(10,20),threshold=1.75),
+ ABC_partial2=list(type='overlap',labels=c('A','B','C'),window=c(3,16),threshold=2),
+ AB_partial3.5=list(type='overlap',labels=c('A','B'),window=c(2,18),threshold=3.5),
+ A_first_start=list(type='time',label='A',slot=1,endpoint='start',threshold=1.4),
+ B_second_end=list(type='time',label='B',slot=2,endpoint='end',threshold=15.5),
+ A_recurrence_lag=list(type='lag',first=list(label='A',slot=1,endpoint='start'),
+  second=list(label='A',slot=2,endpoint='start'),threshold=10),
+ BC_start_lag=list(type='lag',first=list(label='B',slot=1,endpoint='start'),
+  second=list(label='C',slot=1,endpoint='start'),threshold=0))

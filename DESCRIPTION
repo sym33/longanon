@@ -1,0 +1,42 @@
+Package: longanon
+Type: Package
+Title: Anonymisation and Evaluation of Longitudinal Data
+Version: 0.29.10
+Authors@R: c(
+    person("Murat", "Sariyar", role = c("aut", "cre"), email = "murat.sariyar@bfh.ch"),
+    person("Marko", "Miletic", role = "aut"))
+Copyright: See inst/COPYRIGHTS.
+Description: Applies statistical disclosure control to existing trajectories,
+    irregular measurements and timed event histories. Creates candidate
+    releases by grouping records or replacing exact observations with ranges.
+    For specified facts about a person, account or case, an audit counts
+    compatible histories and can check the concentration of a sensitive
+    category. Compare candidate releases on the same analysis questions.
+    Recipients can use the saved release to compute statistics of the released
+    values or bound statistics for the recorded cohort, such as the fraction
+    of units with repeated events. Additional tools support simulation
+    studies, model-based synthesis of numeric curves, an adapter to
+    'flexsynth', and differentially private aggregates for predefined analyses.
+    Method references include Templ, Kowarik and Meindl (2015)
+    <doi:10.18637/jss.v067.i04> for microaggregation, Nin and Torra (2006)
+    <doi:10.1007/11908029_93> for the short time-series distance,
+    Rafiei, Wagner and van der Aalst (2020) <doi:10.1007/978-3-030-50316-1_24>
+    for event-log privacy models, and Dwork and Roth (2014)
+    <doi:10.1561/0400000042> for differential privacy.
+    The implemented methods and their assumptions are described by
+    Miletic and Sariyar (2026) <doi:10.48550/arXiv.2612.34965>.
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+Depends: R (>= 4.1.0)
+Imports: stats, utils, splines, graphics, parallel, withr (>= 2.5.0),
+        rngtools
+Suggests: knitr, rmarkdown, nlme, survival, mgcv, sdcMicro, jsonlite,
+        flexsynth, rpart, highs, Matrix, ranger, xml2
+VignetteBuilder: knitr
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+SystemRequirements: Python with 'OpenDP' (optional, for selected
+        private aggregates); Python with 'numpy', 'pandas', 'scipy' and
+        'anytree' (optional, for 'PRETSA' research adapters)

@@ -1,0 +1,13 @@
+library(longanon)
+set.seed(1001)
+x <- la_data(data.frame(id=rep(1:20,each=16),time=rep(seq(0,1,length.out=16),20),value=rnorm(320)))
+h <- x; h$data$value <- rnorm(320)
+r <- augment_phase(x)
+a <- audit_curve_membership(x,h,r,"spectrum")
+stopifnot(a$auc>.99,nrow(a$scores)==40)
+# Identical query populations give exactly half-credit for identical score pairs.
+stopifnot(audit_curve_membership(x,x,r,"spectrum")$auc==.5)
+spec <- functional_spec(c(0,1),6)
+b <- audit_curve_membership(x,h,anonymize_curves(x,2),spec=spec)
+stopifnot(is.finite(b$auc),b$auc>=0,b$auc<=1)
+cat("Spectral augmentation leakage and independent rank-AUC identities passed.\n")

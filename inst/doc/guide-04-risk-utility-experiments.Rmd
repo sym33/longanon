@@ -1,0 +1,80 @@
+---
+title: "Risk and utility comparisons: protection, precision and checks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Risk and utility comparisons: protection, precision and checks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(longanon)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+We want to know whether a coarser time partition still supports the same
+event questions. Use the same original accounts, the same clock and the same
+questions for both products. Inspect the actual protection from each released
+object alongside its answers.
+
+## Compare two candidates
+
+```{r}
+data(customer_histories)
+questions <- list(
+  repeat90 = temporal_query(rep("purchase", 2), c(0, 90)),
+  short_gap = temporal_query(rep("purchase", 3), c(0, 300), max_gap = 14)
+)
+monthly <- anonymize(customer_histories, breaks = seq(0, 300, by = 30),
+                     k = 5, confidence = 1)
+coarse <- anonymize(customer_histories, breaks = c(0, 300),
+                    k = 5, confidence = 1)
+profile <- compare_anon(list(monthly = monthly, coarse = coarse), questions)
+unique(profile[c("release", "model", "achieved_support", "knowledge_length")])
+profile[c("release", "query", "lower", "upper", "width", "eligible_units")]
+```
+
+The monthly partition determines the repeat-purchase fraction at 75%. With
+one cell, the fraction could be anywhere from 0% to 75%. The coarser release
+raises observed matching support from 10 to 20 under the same model. Both
+requested `k = 5`. Compare support in the context of what the adversary
+is assumed to know. For comparisons using attacks, use the same information and target
+population, account for uncertainty, and report the calibrated risks
+alongside utility. See `?risk_budget_profiles` for comparing supplied risk
+bounds against prespecified ceilings. For fixed-workload differential privacy,
+see `?dp_budget` and its accounting rules.
+
+## Check that a utility metric responds to the change you care about
+
+A time reversal leaves the mean of a curve unchanged. That is fine for a
+mean-only question. For time ordering it would make a mean-only loss blind to
+the change. The following private control tests whether each loss can see a
+deliberate reversal.
+
+```{r}
+curve <- c(0, 1, 4, 2)
+point_loss <- function(a, b) mean((a - b)^2)
+mean_loss <- function(a, b) (mean(a) - mean(b))^2
+check_reversal <- function(loss) {
+  audit_utility_metric(curve, loss, equivalent = curve,
+                       adverse = list(reversed = rev(curve)))
+}
+ordered <- check_reversal(point_loss)
+average <- check_reversal(mean_loss)
+ordered$checks
+average$checks
+```
+
+For a study, use representative adverse changes and harmless transformations
+for the actual task. A control shows whether the metric responds to that
+change. Estimates of preservation across cohorts need independent cohorts
+or an appropriate sampling design.
+
+`help("longanon-workflows", package = "longanon")` links to private
+diagnostics for elapsed-time dependence, observation patterns and supported
+statistical analyses. The installed script below gives the reproducible
+common-workflow study design and the directory of recorded outputs:
+
+```{r}
+system.file("case-studies", "common-workflow", "PROTOCOL.md", package = "longanon")
+```

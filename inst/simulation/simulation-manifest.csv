@@ -1,0 +1,4 @@
+"dataset","seed","units","model_version","source","licence","truth"
+"long_regular",202611201,32,"longanon-independent-1.0","Own fully specified artificial law; no real observations or schedules","GPL-3","Regenerate separately with return_truth=TRUE"
+"long_irregular",202611202,32,"longanon-independent-1.0","Own fully specified artificial law; no real observations or schedules","GPL-3","Regenerate separately with return_truth=TRUE"
+"long_events",202611203,32,"longanon-independent-1.0","Own fully specified artificial law; no real observations or schedules","GPL-3","Regenerate separately with return_truth=TRUE"

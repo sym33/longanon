@@ -1,0 +1,29 @@
+{
+  "scope": "Unchanged previously executed studies, not fresh 0.18 experiments; public own-law simulations only",
+  "files": {
+    "summary-v2.csv": {
+      "original_path": "validation/analysis-repair/results/summary-v2.csv",
+      "sha256": "359ebed2b647328d318daa65d22fd45ea317d7f904c84fe392873af0ac4b959e"
+    },
+    "refined-interval-summary.csv": {
+      "original_path": "validation/analysis-repair/results/refined-interval-summary.csv",
+      "sha256": "a1fa3871f1a6d92b2e3b4d90068297e45d49eee99470a018267ab9858c0ba72e"
+    },
+    "legacy-membership-summary.csv": {
+      "original_path": "validation/analysis-repair/results/legacy-membership-summary.csv",
+      "sha256": "4992b38f390e1d16ec4de935c063c5ec99f633b8744aacd076ef684f95b829c9"
+    },
+    "original-analysis-v2.csv": {
+      "original_path": "validation/analysis-repair/results/original-analysis-v2.csv",
+      "sha256": "2e91b28636343c3f931374890410a4c2cd6e6ec6bdc77c57924bbc49fcd2f96a"
+    },
+    "regular-paired-comparisons-v2.csv": {
+      "original_path": "validation/analysis-repair/results/regular-paired-comparisons-v2.csv",
+      "sha256": "4f338b79e9fe7077c4d2089b63dd0fdf7ca59c30fd65c2e1672a5b0620ec5e5d"
+    },
+    "general-framework-summary.csv": {
+      "original_path": "validation/general-framework/results/summary.csv",
+      "sha256": "e28f1feb8cb4ef9dcd531c022793ccec7673470860a0657638acab805a01955f"
+    }
+  }
+}

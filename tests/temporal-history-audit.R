@@ -1,0 +1,30 @@
+library(longanon)
+err<-function(x)stopifnot(tryCatch({force(x);FALSE},error=function(e)TRUE))
+ids<-paste0('source',1:40)
+s<-data.frame(id=ids,sensitive=rep(c('a','b'),20))
+d<-data.frame(id=rep(ids,each=2),time=as.vector(rbind(rep(0,40),1:40)),
+ value=rep(c('start','target'),40))
+source<-event_cohort(d,s)
+make<-function(grid) {
+ b<-anonymize_temporal_events(source,grid,k=10,L=2,confidence=.8,
+   preserve='target',suppression='local',return_audit=TRUE)
+ map<-setNames(paste0('linked',match(b$audit$subject_map$original_id,ids)),
+              b$audit$subject_map$released_id)
+ r<-b$release;r$subjects$id<-unname(map[r$subjects$id]);r$events$id<-unname(map[r$events$id]);r
+}
+a<-make(c(0,10.5,20.5,30.5,41));b<-make(c(0,19.5,29.5,41))
+probe<-list(known=list(event='target',time=20))
+err(audit_temporal_history(list(a,b),probe))
+z<-audit_temporal_history(list(a,b),probe,stable_keys=TRUE)
+stopifnot(all(z$per_release$candidates==10),z$joint$candidates==1,
+ z$decision=='reject_declared_joint_knowledge_check',z$joint$maximum_sensitive_proportion==1)
+same<-audit_temporal_history(list(a,a),probe,stable_keys=TRUE)
+stopifnot(same$joint$candidates==10,same$joint$passed,
+ same$decision=='finite_probes_only_no_plan_certificate')
+bad<-b;bad$subjects$sensitive[1]<-'changed'
+err(audit_temporal_history(list(a,bad),probe,stable_keys=TRUE))
+bad<-b;bad$parameters$time_unit<-'different'
+err(audit_temporal_history(list(a,bad),probe,stable_keys=TRUE))
+empty<-audit_temporal_history(list(a,b),list(list(event='absent',time=1)),stable_keys=TRUE)
+stopifnot(is.na(empty$joint$passed),empty$joint$status=='no_compatible_case')
+cat('Joint public-only history audit: 10/10/1 linkage, explicit key policy, immutable roles and no-candidate qualification passed.\n')

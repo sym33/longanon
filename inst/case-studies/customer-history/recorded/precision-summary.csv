@@ -1,0 +1,5 @@
+"method","k","primary_met","reuse_met","all_primary","exact_answers","largest_width"
+"fixed30",5,3,3,FALSE,6,0.360759493670886
+"recurrent",5,2,2,FALSE,3,0.215189873417722
+"fixed30",10,3,3,FALSE,6,0.360759493670886
+"recurrent",10,1,0,FALSE,1,0.30379746835443

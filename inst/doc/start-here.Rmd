@@ -1,0 +1,89 @@
+---
+title: "Choose a release for the question you need to answer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Choose a release for the question you need to answer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::read_chunk(system.file("examples/choose-release.R", package = "longanon"))
+```
+
+A retailer wants to share purchase and cancellation histories with an
+analyst. The analyst needs to know whether **more than half of the accounts
+made two or more purchases in their first 90 days**. The retailer can share
+event order together with 30-day time bands, or keep event order and put
+all events in one time band. Which file supports the claim, and what does
+each file reveal under the retailer's matching model? Try this with the
+forty artificial account histories that come with the package.
+
+`anonymize()` builds a candidate file by changing how the supplied records
+are represented. In this example it replaces times with bands. The audit
+checks which histories are compatible with specified prior knowledge.
+The analysis checks what the analyst can calculate from the same file.
+The artificial accounts make the example reproducible. For comparisons
+involving newly generated trajectories, see `?synthesize_functional`
+and `?synthesize_flexsynth`.
+
+## Make two candidate files
+
+```{r candidates}
+```
+
+For each file, the audit matches selected known events to the published
+time bands and event order. With `k = 5`, each pattern covered by that
+check must be compatible with at least five accounts. Both
+files pass. `confidence = 1` leaves sensitive category shares unrestricted.
+The pass covers those matching assumptions. A release decision also
+depends on other information available to recipients.
+
+## Check which file answers the 90-day question
+
+```{r compare}
+```
+
+The 30-day file determines that **75%** of accounts purchased at least
+twice in the first 90 days. The tighter time information reduces the minimum candidate
+set from twenty accounts to ten under this audit. The one-band file allows
+anything from **0% to 75%** for the same question, so the analyst can report
+that more than half did so using the 30-day file. Day zero is the account's
+first original event and day 90 falls outside the window. Both ranges
+refer to the same forty accounts.
+
+These are ranges of answers compatible with the file. A width of zero means
+the file determines this result for the recorded accounts. Population
+inference requires its own sampling assumptions.
+
+## Hand off a file for a different question
+
+If the analyst only needs to count accounts with a purchase after a
+cancellation during recorded follow-up, the one-band file is sufficient.
+The analyst can open it and answer the order question without the original
+histories.
+
+```{r receive}
+```
+
+The file determines **50%** for this question because it retains event
+order. Save the entire release with `saveRDS()` to retain its clock and
+roster information. If you created a bundle with `return_audit = TRUE`,
+send `bundle$release` and keep the source correspondence in `bundle$audit`
+with the data holder.
+
+## Find the workflow for your own data
+
+| What you have | What you might need to answer | Where to start |
+|---|---|---|
+| A list of events and times per account or person | How often an event repeats within a time window, or what happened first | [Event histories](guide-03-event-histories.html) |
+| Measurements at the same scheduled times for everyone | How slopes or changes vary across the released curves | [Regular trajectories](guide-01-regular-trajectories.html) |
+| Measurements taken at different times, possibly with events and metadata | How many people had an observed change above a cutoff. Declare the underlying statistic when creating the release. | [Irregular measurements](guide-02-irregular-histories.html) and [mixed longitudinal data](complete-data.html) |
+| Recorded start and end times | How often two activities overlap | `?evaluate_interval_product` |
+
+The [own-data guide](own-data.html) shows how to map column names and check
+the import. The [comparison guide](guide-04-risk-utility-experiments.html)
+shows how to compare protection and answers for several candidate files.
+Use `help("longanon-workflows", package = "longanon")` to find functions by
+task.

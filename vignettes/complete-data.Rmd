@@ -1,0 +1,100 @@
+---
+title: "Mixed longitudinal data: measurements, events and metadata"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mixed longitudinal data: measurements, events and metadata}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(longanon)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Suppose a table of scores and categorical states, an event log and a table of
+person attributes describe the same people. Sharing separate generalisations
+would give recipients different groups to match across tables.
+The native history route uses one common block assignment for the components
+and for all declared statistic tasks.
+
+## Prepare and protect the linked tables
+
+This installed example contains twelve artificial people with two episodes
+each, repeated measurements, tied events with documented positions, event
+attributes and static metadata. One person has no observations.
+Open `example_file` in your editor for the column maps and declarations.
+
+```{r}
+example_file <- system.file("examples", "complete-data.R", package = "longanon")
+cfg <- new.env()
+invisible(capture.output(sys.source(example_file, envir = cfg)))
+attr(cfg$private, "preparation")$rows
+audit_anonymized(cfg$public)
+```
+
+The native route is selected with `type = "irregular"` at import.
+Supply the full roster and explicit observation episodes. When observations
+are timed on a common clock for each person, their episode timestamps must
+already reflect that clock. The dictionary labels each measurement as numeric
+or categorical. Use `data = NULL` and omit the dictionary for a native
+history with no measurements. [Your own data](own-data.html) describes the
+required column roles and the import report.
+
+Each block contains possible measurements, categorical values, events and
+attributes. Positive observations compatible with a block match its members
+under this model. The release does not assign each possibility to a particular
+person. The requested `k` and category-share ceiling apply to this whole-block
+model. Membership, known absences and linkage across publications require
+additional assessment. Keep the preparation report and source correspondence
+with the producer.
+
+## Read a numeric, categorical and event question
+
+```{r}
+analyse_anon(cfg$public)$answers[c("query", "lower", "upper", "eligible_units")]
+```
+
+`mean_score` averages the eligible people's recorded scores with equal
+person weight. `stable_fraction` first measures the fraction of observed
+state rows marked stable within each eligible person, then averages those
+fractions. Both exclude people with no observed value of the relevant
+variable. `event_records` counts recorded events per roster member, including
+zeros, then averages over the full roster. Its unit is records per person.
+The bounds describe the original recorded cohort. They use exact block
+extrema and eligible counts. An adversary who already knows someone's
+statistic may learn participation from a published extreme.
+
+## Choose a grouping for categorical features
+
+The default `standardized_counts` uses standardised category counts.
+With native grouping, `control = list(mixed_metric = "hellinger")` compares
+category composition through square roots of proportions while retaining
+numerical and recording-intensity features. It can be useful with many rare
+levels. Compare the achieved support, category share and analysis bounds for
+the same tasks. The optional sdcMicro MDAV adapter uses standardised counts.
+See `?anonymize` and `?anonymize_measurements` for compatible options.
+
+## Apply the same reader to real follow-up data
+
+The installed PBC recipe studies bilirubin change between days 0–365 and
+365–1095, using half-open windows. The release specifies the statistic and
+eligibility. The recipient can choose new ratio cutoffs on that statistic.
+With `survival` and `sdcMicro` installed, run the recipe as follows.
+
+```{r, eval=FALSE}
+case_dir <- system.file("case-studies", "pbc-mixed", package = "longanon")
+out <- tempfile("pbc-case-")
+status <- system2(file.path(R.home("bin"), "Rscript"),
+                  c("--vanilla", shQuote(file.path(case_dir, "run.R")), shQuote(out)))
+stopifnot(status == 0L)
+
+saved <- readRDS(file.path(out, "matched-sets.rds"))
+ratios <- c(1.5, 2, 3, 4)
+answers <- analyse_anon(saved, thresholds = list(bilirubin_change = log2(ratios)))
+data.frame(ratio = ratios, answers$answers[c("lower", "upper", "eligible_units")])
+```
+
+Each row bounds the fraction at or above its cutoff among patients with
+readings in both windows. Use the complete saved object so that its clock,
+eligibility and task definitions accompany the data.
